@@ -6,7 +6,7 @@
 <title>ヒロバニアン</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://syndication.twitter.com">
+<link rel="preconnect" href="https://platform.twitter.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -320,19 +320,20 @@ footer .yt-btn{margin-bottom:0}
 .dactions{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
 .vcount{font-size:13.5px;font-weight:700;margin-left:auto}
-/* X timeline embed: a syndication.twitter.com iframe mounted directly
-   (no widgets.js). The compact link card is what shows first; the iframe
-   loads invisibly behind it at its full 400px height, and only a
-   postMessage from the syndication origin — proof it actually rendered —
-   expands the box to reveal it. If that confirmation never arrives, the
-   card simply stays: no blank frame at any point, not even briefly. */
+/* X timeline embed: official widgets.js turns the twitter-timeline
+   anchor into an iframe. The compact link card is what shows first; the
+   timeline loads invisibly behind it at its full 400px height, and only
+   the widgets.js 'rendered' event — proof it actually drew — expands
+   the box to reveal it. If that confirmation never arrives (7s), the
+   hidden timeline is dropped and the card simply stays: no blank frame
+   at any point, not even briefly. */
 .x-embed{position:relative;margin-top:18px;border:1px solid var(--line);
   border-radius:10px;background:var(--card);overflow:hidden}
-.x-embed iframe{position:absolute;top:0;left:0;display:block;border:0;
-  width:100%;height:400px;opacity:0;pointer-events:none;
-  transition:opacity .35s ease}
+.x-timeline{position:absolute;top:0;left:0;width:100%;height:400px;
+  opacity:0;pointer-events:none;transition:opacity .35s ease}
+.x-timeline iframe{display:block;border:0;width:100%}
 .x-embed.loaded{height:400px}
-.x-embed.loaded iframe{opacity:1;pointer-events:auto}
+.x-embed.loaded .x-timeline{opacity:1;pointer-events:auto}
 .x-fallback{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   padding:16px 18px}
 .x-fallback .x-mark{flex:none;width:40px;height:40px;border-radius:50%;
@@ -349,7 +350,7 @@ footer .yt-btn{margin-bottom:0}
   border-radius:99px;color:var(--ink);font-size:13.5px;font-weight:700;
   text-decoration:none}
 .x-fallback a:hover{border-color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.x-embed iframe{transition:none}}
+@media (prefers-reduced-motion:reduce){.x-timeline{transition:none}}
 h3.matome{font-weight:900;font-size:19px;margin:32px 0 14px}
 h3.matome .n{color:var(--cape-d)}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 12px}
@@ -729,7 +730,8 @@ function render(){
 /* ---- share: native share sheet, else copy the link ---- */
 var SHARE_ICON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>';
 function siteUrl(hash){
-  return location.href.split('#')[0]+(hash||'');
+  /* the plaza's public home; share that, wherever this copy is viewed */
+  return 'https://sayanactionishi.github.io/hirobanian-site/'+(hash||'');
 }
 function showShareMsg(msgEl,text){
   if(!msgEl)return;
@@ -793,38 +795,39 @@ function coGuests(g){
 }
 
 /* ---- X timeline embed ----
-   Direct syndication iframe, no widgets.js: the script-based embed never
-   rendered in the published page's host, so mount the same iframe
-   widgets.js would have created — but hidden behind the compact
-   「Xで見る」 card that show() renders first. The box only expands to
-   400px when the syndication frame postMessages its parent, which it
-   does once it has actually rendered. onload proves nothing (a
-   host-blocked frame fires onload with a blank document, which is how
-   the big white box happened), so it is never trusted. No confirmation
-   within 3.5s: drop the hidden frame and keep the card as-is. */
+   Official widgets.js (loaded once at the end of body) turns the
+   twitter-timeline anchor show() renders into an iframe. The compact
+   card shows first and the timeline loads invisibly behind it; the box
+   only expands to 400px when widgets.js fires its 'rendered' event for
+   this box -- proof it actually drew. No confirmation within 7s
+   (script blocked, rate-limited, offline): drop the hidden timeline
+   and keep the card as-is, so a big blank frame can never be left. */
 var xEmbedSeq=0;
+var xRenderedHandler=null, xEventsBound=false;
 function xHandleOf(g){
   var list=snsList(g,g.n);
   for(var i=0;i<list.length;i++)
     if(list[i].key==='x')return list[i].handle.replace(/^@/,'');
   return null;
 }
+function bindXRendered(){
+  if(xEventsBound||!window.twttr||!twttr.events||!twttr.events.bind)return;
+  twttr.events.bind('rendered',function(ev){
+    if(xRenderedHandler)xRenderedHandler(ev);
+  });
+  xEventsBound=true;
+}
 function mountXEmbed(handle){
   var box=document.getElementById('x-embed');
   if(!box)return;
   var seq=++xEmbedSeq, state='loading'; /* loading | loaded | failed */
-  var timer=null;
+  var timer=null, poll=null, loadCalled=false;
   function stale(){return seq!==xEmbedSeq||!document.body.contains(box);}
   function cleanup(){
     if(timer)clearTimeout(timer);
-    timer=null;
-    window.removeEventListener('message',onMessage);
-  }
-  function onMessage(ev){
-    if(ev.origin!=='https://syndication.twitter.com'&&
-       ev.origin!=='https://syndication.x.com')return;
-    if(stale()){cleanup();return;}
-    markLoaded();
+    if(poll)clearInterval(poll);
+    timer=poll=null;
+    if(xRenderedHandler===onRendered)xRenderedHandler=null;
   }
   function markLoaded(){
     if(state!=='loading')return;
@@ -833,46 +836,52 @@ function mountXEmbed(handle){
     cleanup();
     var fb=box.querySelector('.x-fallback');
     if(fb)fb.remove();
-    iframe.removeAttribute('tabindex');
-    iframe.removeAttribute('aria-hidden');
     box.classList.add('loaded');
+  }
+  function onRendered(ev){
+    /* only this box's timeline counts as confirmation */
+    if(ev&&ev.target&&!box.contains(ev.target))return;
+    markLoaded();
+  }
+  /* widgets.js auto-converts anchors already on the page when it first
+     loads, which can beat our event binding; its rendered iframe is
+     just as good a confirmation */
+  function alreadyRendered(){
+    return !!box.querySelector('iframe.twitter-timeline-rendered');
   }
   function fallback(){
     if(state!=='loading')return;
+    if(alreadyRendered()){markLoaded();return;}
+    if(stale()){cleanup();return;}
     state='failed';
     cleanup();
-    if(iframe.parentNode)iframe.remove();
+    var tl=box.querySelector('.x-timeline');
+    if(tl)tl.remove();
     var st=box.querySelector('.x-status');
     if(st)st.textContent='Xのポストを見る';
   }
-  var dark=window.matchMedia&&
-    window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var origin='';
-  try{
-    if(/^https?:$/.test(location.protocol))origin=location.origin;
-  }catch(e){}
-  var params=[
-    'dnt=true','embedId=twitter-widget-0','frame=false',
-    'hideBorder=true','hideFooter=true','hideHeader=true',
-    'hideScrollBar=false','lang=ja','maxHeight=400px',
-    'sessionId='+Math.random().toString(36).slice(2),
-    'showHeader=false','showReplies=false',
-    'theme='+(dark?'dark':'light'),'transparent=true'
-  ];
-  if(origin)params.push('origin='+encodeURIComponent(origin));
-  var iframe=document.createElement('iframe');
-  iframe.title='@'+handle+' のXタイムライン';
-  iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-  /* invisible until confirmed rendered: keep it out of tab order too */
-  iframe.setAttribute('tabindex','-1');
-  iframe.setAttribute('aria-hidden','true');
-  iframe.onerror=function(){fallback();};
-  window.addEventListener('message',onMessage);
-  /* no postMessage confirmation within 3.5s: keep the compact card */
-  timer=setTimeout(fallback,3500);
-  iframe.src='https://syndication.twitter.com/srv/timeline-profile/screen-name/'+
-    encodeURIComponent(handle)+'?'+params.join('&');
-  box.appendChild(iframe);
+  function tryLoad(){
+    if(state!=='loading')return;
+    if(stale()){cleanup();return;}
+    if(alreadyRendered()){markLoaded();return;}
+    if(loadCalled)return;
+    if(!window.twttr)return; /* widgets.js still on its way; poll again */
+    bindXRendered();
+    loadCalled=true;
+    var load=function(t){
+      if(state!=='loading'||stale())return;
+      bindXRendered();
+      t.widgets.load(box);
+    };
+    if(twttr.ready)twttr.ready(load);
+    else if(twttr.widgets&&twttr.widgets.load)load(twttr);
+    else loadCalled=false; /* not ready yet after all; keep polling */
+  }
+  xRenderedHandler=onRendered;
+  /* no 'rendered' confirmation within 7s: keep the compact card */
+  timer=setTimeout(fallback,7000);
+  tryLoad();
+  if(state==='loading')poll=setInterval(tryLoad,250);
 }
 
 function show(g){
@@ -886,6 +895,13 @@ function show(g){
       '<span class="x-who"><b>@'+esc(xHandle)+'</b>'+
       '<span class="x-status">タイムラインを読み込み中…</span></span>'+
       '<a href="https://x.com/'+esc(xHandle)+'" target="_blank" rel="noopener">Xで見る</a>'+
+      '</div>'+
+      '<div class="x-timeline">'+
+      '<a class="twitter-timeline" tabindex="-1"'+
+      ' href="https://twitter.com/'+esc(xHandle)+'?ref_src=twsrc%5Etfw"'+
+      ' data-height="400" data-theme="light"'+
+      ' data-chrome="noheader nofooter noborders transparent"'+
+      ' data-dnt="true" data-lang="ja">@'+esc(xHandle)+' のポスト</a>'+
       '</div></div>'
     : '';
   var vids=g.v.length
@@ -1038,5 +1054,6 @@ renderChips();
 render();
 route(false);
 </script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
