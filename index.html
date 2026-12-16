@@ -319,30 +319,65 @@ footer .yt-btn{margin-bottom:0}
 .dactions{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
 .vcount{font-size:13.5px;font-weight:700;margin-left:auto}
-/* Recent X posts, baked in as data (X_POSTS in the script): no
-   widgets.js embed, so nothing can render as a blank frame. Posts are
-   separated by hairlines only; guests without baked posts keep the
-   compact link card below. */
+/* X mini-window: X blocks framing its real pages
+   (X-Frame-Options: SAMEORIGIN), so the profile screen is recreated
+   from baked-in data (X_PROFILE / X_POSTS in the script) inside a
+   fixed-height window that scrolls on its own. A tap (not a scroll
+   drag) opens the real profile on X. Guests without profile data
+   keep the compact link card below. */
 .x-card{margin-top:18px;border:1px solid var(--line);
   border-radius:10px;background:var(--card);overflow:hidden}
 .x-mark{flex:none;border-radius:50%;background:var(--ink);color:var(--paper);
   display:flex;align-items:center;justify-content:center}
 .x-mark svg{display:block}
-.x-posts{padding:4px 18px 8px}
-.x-posts-head{display:flex;align-items:center;gap:10px;padding:12px 0 4px}
-.x-posts-head .x-mark{width:26px;height:26px}
-.x-posts-head .x-mark svg{width:12px;height:12px}
-.x-posts-head h3{flex:none;white-space:nowrap;font-size:14px;font-weight:900;margin:0;letter-spacing:.04em}
-.x-posts-head a{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
-  font-size:12.5px;font-weight:700;
-  color:var(--cape-d);text-decoration:none;white-space:nowrap;
-  padding:6px 0 6px 10px}
-.x-posts-head a:hover{text-decoration:underline;text-underline-offset:4px}
-.x-post{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
-.x-post time{flex:none;width:42px;padding-top:3px;font-size:12.5px;
-  font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.x-post p{margin:0;min-width:0;font-size:14.5px;line-height:1.75;
+.xwin{--xbg:#fff;--xink:#0f1419;--xmuted:#536471;--xline:#eff3f4;
+  --xborder:#cfd9de;--xblue:#1d9bf0;--xbanner:#cfd9de;
+  margin-top:18px;height:520px;max-height:72vh;border:1px solid var(--xborder);
+  border-radius:16px;overflow:hidden;background:var(--xbg);color:var(--xink);
+  cursor:pointer;-webkit-user-select:none;user-select:none;
+  box-shadow:0 10px 28px -18px rgba(16,22,26,.45)}
+@media (prefers-color-scheme:dark){
+  .xwin{--xbg:#000;--xink:#e7e9ea;--xmuted:#71767b;--xline:#2f3336;
+    --xborder:#2f3336;--xbanner:#2f3336}
+}
+.xwin-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.xwin-banner{height:110px;background:var(--xbanner);overflow:hidden}
+.xwin-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.xwin-head{padding:0 16px}
+.xwin-toprow{display:flex;align-items:flex-start;justify-content:space-between}
+.xwin-avatar{width:84px;height:84px;border-radius:50%;margin-top:-42px;
+  border:4px solid var(--xbg);background:var(--xbanner);object-fit:cover;display:block}
+.xwin-follow{margin-top:12px;background:var(--xink);color:var(--xbg);
+  font-size:14px;font-weight:700;line-height:1;padding:9px 16px;border-radius:999px}
+.xwin-name{margin-top:8px;font-size:20px;font-weight:900;line-height:1.3;
+  display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
+.xwin-verified{flex:none;width:19px;height:19px;color:var(--xblue)}
+.xwin-handle{font-size:15px;color:var(--xmuted);line-height:1.4}
+.xwin-bio{margin:12px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;
   overflow-wrap:anywhere}
+.xwin-counts{margin-top:12px;font-size:14px;color:var(--xmuted);
+  display:flex;gap:20px;flex-wrap:wrap}
+.xwin-counts b{color:var(--xink);font-weight:900}
+.xwin-tabs{margin-top:16px;display:flex;border-bottom:1px solid var(--xline)}
+.xwin-tab{flex:1;text-align:center;font-size:15px;color:var(--xmuted);
+  padding:14px 0 0;line-height:1.3}
+.xwin-tab span{display:inline-block;padding-bottom:13px}
+.xwin-tab.on{color:var(--xink);font-weight:900}
+.xwin-tab.on span{box-shadow:inset 0 -4px 0 var(--xblue);border-radius:2px}
+.xwin-post{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--xline)}
+.xwin-post-avatar{flex:none;width:40px;height:40px;border-radius:50%;
+  background:var(--xbanner);object-fit:cover;display:block}
+.xwin-post-main{min-width:0;flex:1}
+.xwin-post-meta{font-size:15px;line-height:1.4;display:flex;align-items:center;
+  gap:4px;white-space:nowrap;overflow:hidden}
+.xwin-post-meta b{flex:none;font-weight:900}
+.xwin-post-meta .xwin-verified{width:16px;height:16px}
+.xwin-post-meta .meta-sub{color:var(--xmuted);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.xwin-post p{margin:2px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;
+  overflow-wrap:anywhere}
+.xwin-open{padding:18px 16px 22px;text-align:center;font-size:15px;
+  font-weight:700;color:var(--xblue)}
 .x-fallback{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   padding:16px 18px}
 .x-fallback .x-mark{width:40px;height:40px}
@@ -803,8 +838,8 @@ function coGuests(g){
 /* ---- recent X posts, baked in as data ----
    X's timeline embed (widgets.js) is rate-limited and renders as a
    blank frame, so each guest's latest posts are baked in here and
-   shown as plain ruled rows. Refresh by replacing this object;
-   guests with no entry keep the compact "Xで見る" card. */
+   shown inside the profile mini-window below. Refresh by replacing
+   this object. */
 var X_POSTS={"coffee__you_":[{"date":"2026-12-16","text":"🆕宣材写真です🗯️🗯️"},{"date":"2026-12-15","text":"#劇団カルタ #隠す 最終稽古でした‼️ 土昼が残りわずか🚨"}],"shun2864":[{"date":"2026-12-15","text":"じょーじ！誕生日おめでとう〜🥳🙌🎉"}],"venusdesurt":[{"date":"2026-11-03","text":"おやすみエッセイをかきました！34個のやすみかた、ぜひGETしてください𓀡"}],"act_snhr0414":[{"date":"2026-12-01","text":"エスピノーザとマチャドほんまありがとう 来シーズンこそ日本一なろうな"},{"date":"2026-11-14","text":"父にもらったジャケット👨"}],"breakfast_er":[{"date":"2026-12-14","text":"キモすぎるな 度を超えて"},{"date":"2026-12-14","text":"#ビフチキ 引用元2回目 こっちは、他者との関係における河村氏のあり方な気がします"}],"kan_eikan":[{"date":"2026-12-11","text":"面白いボードゲームを遊んでいるときに、その場にいない友達とも遊びたいと思うことがある。人のことを思い出す瞬間が結構好き。"},{"date":"2026-12-10","text":"人に話すほどでもない面白い出来事があったとき、誰にだったらこの話をしたいか考える。多分その人とはかなり仲が良いと思う。"}],"daipunpukomaru":[{"date":"2026-12-13","text":"#頓服_処方箋 先日拝見しました。強烈に方向性の違う3本の短編に別方向に引っ張られて、八つ裂きになるかと思いました。"},{"date":"2026-12-12","text":"同じ現象おきてる"}],"futaba__fancy_":[{"date":"2026-12-12","text":"#ビフチキ #南京豆NAMENAME レアチキン「一貫性ガン無視ガール」の稽古しました❣️個性爆発💥頑張るぞ〜✌️"},{"date":"2026-12-10","text":"稽古場でペックル語ろう❤️‍🔥"}],"anna1225natsu":[{"date":"2026-12-16","text":"なんだこれわ。楽しみすぎる。"},{"date":"2026-12-15","text":"8年前に友達と雑談してて「..で、しんだ。」と思い切ってみたら笑ってくれて嬉しかったけど、8年経つと完全たるミームになっていた。"}],"tapiwoca":[{"date":"2026-12-14","text":"お気に入り写真も載せちゃお〜 大人たちが演劇で遊んでいる、楽しくて学びの多い日々でした。またひとつ、演劇が好きになった！"}],"mizurin_17":[{"date":"2026-12-08","text":"実はエキストラとして参加させて頂いてます‼️地上波で私が見れちゃう⁉️ぜひ見てください‼️"}],"kyaaatu":[{"date":"2026-12-14","text":"45秒で何するー？👀 #TikTok"},{"date":"2026-12-13","text":"ハッピーシンセサイザ！！"}],"kino_sakku":[{"date":"2026-12-16","text":"お美しい！！！"},{"date":"2026-12-16","text":"サヤさん！！！おめでとうございます🎉🎉🎉"}],"cheap_talk_90":[{"date":"2026-12-16","text":"南京豆の無料見放題ウィーク 今は佐藤佐吉演劇祭2022参加作『#リディキュラブ』が見れますよ！！みんな見てね❤️‍🔥"}],"oia_70":[{"date":"2026-11-26","text":"最後の照明がよすぎて面白くて、笑いました。ラーメンを食べたくなると思ったけど胸がいっぱいでぐちゃぐちゃです。"}],"bimetal73":[{"date":"2026-12-13","text":"喫茶店でおばさま4人が漫画について語り合ってました。ひょっとしてマンガ家集団CLAMPなのか？と思って照らし合わせた結果、普通に読者として漫画が好きなだけの4人のおばさま方でした。"}],"takosukesuke":[{"date":"2026-12-16","text":"最近お知らせをしなきゃと強く思い色んな方法に手を出してるが、関係各所わたしが間違えた道を歩み炎上しそうになったら止めてほしい。"}],"kawaiharuka0824":[{"date":"2026-12-12","text":"#あの3人 #勇者ガバイン 本気で本気で本気で面白かった！明日まで！絶対観て"}],"mishima_kei":[{"date":"2026-12-16","text":"次はこれだ〜〜〜！新年一発目です。8年振りレティクル座、楽しみたいと思います。"}],"octor_ist817":[{"date":"2026-12-16","text":"われらがウタさん再びのデーモンズ&スズナリだわさ"},{"date":"2026-12-16","text":"12/30まで会社だし、それまでの土日も全て埋まってるし、充実の年末を駆け抜けるぞ"}],"kyou_46":[{"date":"2026-12-13","text":"高円寺HACO BAR 本日17-23時で立っています。日本酒と僕が居ます。"}],"hhhrrr000444000":[{"date":"2026-12-13","text":"作業着着て話しているの、はやしです。とても懐かしく、そして思い出深い作品の一つです。21日、ご興味ある方是非！"}],"pekomai1107":[{"date":"2026-10-13","text":"さて、久しぶりに演劇の現場にいます。本当に久しぶりに演劇を、芝居を浴びている日々の始まりです。"}]};
 function xHandleOf(g){
   var list=snsList(g,g.n);
@@ -812,24 +847,57 @@ function xHandleOf(g){
     if(list[i].key==='x')return list[i].handle.replace(/^@/,'');
   return null;
 }
+/* X profile data baked in for the mini-window. Avatar/banner images
+   are referenced directly from pbs.twimg.com (not local assets) so
+   this page also works as a single HTML file. Refresh by replacing
+   this object. */
+var X_PROFILE={"daipunpukomaru":{"name":"佐藤昼寝","bio":"役者。昼寝企画主宰(@hirunedance) 【字】作演出(@sumikakko_aza)舞台芸術学院sa8期 円演劇研究所41期 お仕事等DMかbiguro0610@gmail.comへお願いいたします。 潰瘍性大腸炎寛解中","followers":1569,"following":1130,"verified":true,"banner":"https://pbs.twimg.com/profile_banners/1008959642930561025/1773393534","avatar":"https://pbs.twimg.com/profile_images/1994422259449298944/6fcgXHN1_400x400.jpg"},"anna1225natsu":{"name":"夏アンナ","bio":"役者/1999/173cm/ジャパニーズ生活 (˘ ³˘) \n📨→anna1225natsu@gmail.com","followers":1826,"following":720,"banner":"https://pbs.twimg.com/profile_banners/1537686050927448066/1673582415","avatar":"https://pbs.twimg.com/profile_images/2049070301963747328/oUXs9EM5_400x400.jpg"},"tapiwoca":{"name":"髙岡葵","bio":"海ねこ症候群 ◎あの3人『勇者ガバイン』12/9-13 ◎南京豆NAMENAME『ビーフアンドチキン？』1/7-13\n🐠お仕事のご連絡はDMまでお待ちしております🐠","followers":453,"following":305,"banner":"https://pbs.twimg.com/profile_banners/1312381477288513536/1684246025","avatar":"https://pbs.twimg.com/profile_images/2016509492205379585/RKIbEraf_400x400.jpg"},"mizurin_17":{"name":"宮川 瑞希","bio":"＊お芝居するひと＊ヨゴ卜/ブックマークドックス","followers":147,"following":191,"banner":"","avatar":"https://pbs.twimg.com/profile_images/2083091400804147200/VQpjUBHn_400x400.jpg"},"kyaaatu":{"name":"きゃとぅー / 加藤ちかの","bio":"141cm。 AMAGOI MUSIC所属\n俳優/ダンサー/振付/配信","followers":841,"following":539,"banner":"https://pbs.twimg.com/profile_banners/872382563284918272/1678075094","avatar":"https://pbs.twimg.com/profile_images/2067799506398416896/8b_VKN4u_400x400.jpg"},"coffee__you_":{"name":"新里乃愛","bio":"⛵️ @noahs___ark_","followers":115,"following":99,"banner":"https://pbs.twimg.com/profile_banners/1988471377251438592/1762923646","avatar":"https://pbs.twimg.com/profile_images/2132685144561692672/wGMVGjvn_400x400.jpg"},"shun2864":{"name":"高見駿","bio":"俳優。プロフィールはリンク先にございます。","followers":954,"following":819,"banner":"https://pbs.twimg.com/profile_banners/2316479010/1503171229","avatar":"https://pbs.twimg.com/profile_images/1579854376835121152/h_FwZzrW_400x400.jpg"},"__umiusi___":{"name":"鍛代紘夢","bio":"俳優・演出・古着屋店員\nTheater Company 夜明け 俳優部\n悪夢倶楽部 演出部","followers":548,"following":479,"verified":true,"banner":"https://pbs.twimg.com/profile_banners/1244336154171674624/1791650221","avatar":"https://pbs.twimg.com/profile_images/1930872129706430464/B3sJ4Gs9_400x400.jpg"},"ohkm7":{"name":"村上 桜佳","bio":"俳優￤照明￤💿 #交点O 12/4発売12/12リリイベありがとうございました❣NEXT▶▶2027年3月、4月、6月ソラカメ！￤人生お〜子ちゃん🍤👑戦争反対","followers":798,"following":764,"banner":"https://pbs.twimg.com/profile_banners/1504487892/1788201341","avatar":"https://pbs.twimg.com/profile_images/1952732260874280961/poash1Rn_400x400.jpg"},"venusdesurt":{"name":"松井絵里","bio":"⌇ eri matsui ⌇ ˚‧︵‿ ︵‧ ˚ \n𖠋𖠋𖠋 @sarusarusarueri\n 祭および営 @0zazizoo0\nインスタに主にいます。\n꙳ ⋆ ✉︎ ⋆ ꙳ venusdesurt18@gmail.com","followers":356,"following":385,"banner":"https://pbs.twimg.com/profile_banners/1581549500937957378/1695572442","avatar":"https://pbs.twimg.com/profile_images/1705980095503212544/5_KZPjI4_400x400.jpg"},"0308_mn_":{"name":"桜瑞穂","bio":"▼劇団KIII @gekidan_k3 劇団員になりました🌸 ▼バレエがすき▼強くなりたい▼ミュージカル▼ NEXT▶︎#三千エニシ▼でっけ〜地平線を見ることが夢です▼https://lit.link/m1zuh0","followers":866,"following":752,"banner":"https://pbs.twimg.com/profile_banners/1145348884341772289/1566998900","avatar":"https://pbs.twimg.com/profile_images/1867027982302449664/r6bv6HAs_400x400.jpg"},"mori_miyu_0329":{"name":"森嵜未弓　miyu morisaki","bio":"俳優\n\nTikTokとYouTubeで一人芝居をあげています","followers":169,"following":228,"banner":"https://pbs.twimg.com/profile_banners/1183014942464569344/1709133778","avatar":"https://pbs.twimg.com/profile_images/1762860850631831552/kIApoHo5_400x400.jpg"},"act_snhr0414":{"name":"篠原諒","bio":"役者。ティダ・ラバダ・ヒマヒマ（@todalavidahima2） 173cm。愛知県出身。","followers":470,"following":614,"banner":"https://pbs.twimg.com/profile_banners/1380131497257037832/1776522092","avatar":"https://pbs.twimg.com/profile_images/1789769953551519744/ql0ILp2B_400x400.jpg"},"breakfast_er":{"name":"奥泉","bio":"役者／早稲田大学に入ったことがあります／川越高校卒（最終学歴）／お笑いコンビを組みました→灰泥ポンプ（@hy_dro_pump）","followers":3435,"following":5020,"banner":"https://pbs.twimg.com/profile_banners/3020802091/1651819125","avatar":"https://pbs.twimg.com/profile_images/1776259350014853120/eUEOHteN_400x400.jpg"},"kino_sakku":{"name":"さっくー(佐久間)","bio":"演劇と哲学と人生と\n役者・振付\n身体の癖を観ることが好き\n元早大劇研　元法大/二劇\n福岡出身\n【次回出演情報】レティクル座 萬劇場 冬の短編集2027「バトルサウナー大塚」1/7,1/8,1/10","followers":2082,"following":2653,"banner":"https://pbs.twimg.com/profile_banners/903225222781747200/1667890816","avatar":"https://pbs.twimg.com/profile_images/2065363325371006976/ulMDw_YZ_400x400.jpg"},"cheap_talk_90":{"name":"河村慎也 (南京豆NAMENAME)","bio":"脚本と演出と俳優をやります❤️‍🔥｜南京豆NAMENAME @nanjingmame 主宰｜1/7-13『ビーフ アンド チキン？』｜ご依頼はDMか📧で!","followers":1575,"following":1307,"banner":"https://pbs.twimg.com/profile_banners/1114641548/1752431231","avatar":"https://pbs.twimg.com/profile_images/2007698215324577792/viDxtttz_400x400.jpg"},"oia_70":{"name":"吉沢 菜央","bio":"俳優（キルハトッテ@kiruhatotte）\n次回出演:1月下旬『上演されなかった戯曲集3』","followers":719,"following":481,"banner":"https://pbs.twimg.com/profile_banners/709341090654998528/1786608470","avatar":"https://pbs.twimg.com/profile_images/2106882475343720448/Q6xSdXvB_400x400.jpg"},"bimetal73":{"name":"並木ラーメン大学","bio":"「ニガバナ」「はりねずみのパジャマ」をやってました 劇団「地蔵中毒」出演撮影/ アルティメットレクリエーションフェスティバル主催 人畜乱弾お手伝い","followers":941,"following":737,"banner":"https://pbs.twimg.com/profile_banners/1353926493835915264/1611637061","avatar":"https://pbs.twimg.com/profile_images/1663778247807741954/jckUiDVZ_400x400.jpg"},"takosukesuke":{"name":"木村凜平🐙","bio":"俳優・脚本・演出。（自称）セリフ覚えが1番早い俳優。\nNEXT→ 南京豆NAMENAME「ビーフ アンド チキン？」\n劇団トナリニ主宰（@gekidantonarini）","followers":577,"following":561,"banner":"https://pbs.twimg.com/profile_banners/1113061162403258368/1752421424","avatar":"https://pbs.twimg.com/profile_images/1944422417520029696/TGD2ZhGn_400x400.jpg"},"kawaiharuka0824":{"name":"河合陽花","bio":"【海ねこ症候群】⚫︎個人企画【凪の残熱】\n役者/小道具作り/あひるのペックルに惚れ込んでます。","followers":592,"following":748,"banner":"https://pbs.twimg.com/profile_banners/1031470266432466944/1599755752","avatar":"https://pbs.twimg.com/profile_images/2008927364647129088/5UnZd2sx_400x400.jpg"},"mishima_kei":{"name":"三島渓＠1/7.8.10レティクル座","bio":"みしまけい┃役者･表現者･被写体┃劇団ドラハ┃【次回出演情報】12/9~13コメディアス『再走！キャッチミー開封ユーキャン RTA』","followers":812,"following":730,"banner":"https://pbs.twimg.com/profile_banners/983422142971756544/1708400121","avatar":"https://pbs.twimg.com/profile_images/1929021179005976576/9oi4elra_400x400.jpg"},"octor_ist817":{"name":"たこ丸","bio":"栃木→茨城→埼玉/正社員と休日東京小劇場俳優/劇団ドラハ(@gekidandolaha12)/学芸員資格/📸NikonZ6Ⅲ・Zfc","followers":969,"following":1240,"banner":"https://pbs.twimg.com/profile_banners/1462089578525827074/1639326889","avatar":"https://pbs.twimg.com/profile_images/2063614779156246528/SPNgLy81_400x400.jpg"},"kyou_46":{"name":"∠おりおん。@11/18-23「逆光より」","bio":"劇団ドラハ@gekidandolaha12 主宰。お芝居したり落語やったり。日本酒イベント『試し酒』。【Next】11.18-23劇団ドラハ『逆光より』","followers":776,"following":898,"banner":"https://pbs.twimg.com/profile_banners/447193964/1673016689","avatar":"https://pbs.twimg.com/profile_images/1865934115289329664/1pOnyQz0_400x400.jpg"},"hhhrrr000444000":{"name":"林廉(はやしれん)","bio":"現実で会えた時、是非お声がけください。","followers":1374,"following":1279,"banner":"https://pbs.twimg.com/profile_banners/1322100974/1572493914","avatar":"https://pbs.twimg.com/profile_images/2106930007591501824/X1ORcucA_400x400.jpg"},"pekomai1107":{"name":"作井麻衣子","bio":"海ねこ症候群 主宰 JUSTICE所属/ 演出.俳優 ※フォローは関係者のみ/DM事務所管理","followers":768,"following":648,"banner":"https://pbs.twimg.com/profile_banners/1271575299369529344/1744169434","avatar":"https://pbs.twimg.com/profile_images/1849443835434373120/G-6-WqWS_400x400.jpg"},"andpocha":{"name":"安藤安按(本物)","bio":"下の名前の読みは｢あんあん｣よく聞かれるので/大女優/低い鼻がコンプレックスでチャームポイント/炭水化物王国/メンタルと胃腸が弱い/自己肯定感と血圧が低い/無料カンパ制/たんぽぽ上手/天然パーマに悪い奴はいない","followers":935,"following":1110,"banner":"https://pbs.twimg.com/profile_banners/980492460739633152/1604244352","avatar":"https://pbs.twimg.com/profile_images/2086426261724008448/Nxcnw_d8_400x400.jpg"}};
+var X_VERIFIED='<svg class="xwin-verified" viewBox="0 0 22 22" aria-label="認証済み" role="img"><path fill="currentColor" d="M20.396 11c-.018-.646-.215-1.275-.585-1.848-.369-.572-.88-1.046-1.518-1.402a3.736 3.736 0 0 0-.356-1.866 3.738 3.738 0 0 0-1.298-1.411 3.737 3.737 0 0 0-1.829-.464 3.74 3.74 0 0 0-1.86.612 3.744 3.744 0 0 0-1.763-.857 3.736 3.736 0 0 0-1.927.194 3.737 3.737 0 0 0-1.512 1.206 3.744 3.744 0 0 0-1.569-.302 3.736 3.736 0 0 0-1.804.554 3.736 3.736 0 0 0-1.205 1.513 3.744 3.744 0 0 0-.857 1.762 3.736 3.736 0 0 0 .194 1.928 3.737 3.737 0 0 0-1.206 1.512 3.744 3.744 0 0 0-.302 1.569c.024.642.223 1.27.595 1.84.372.571.885 1.044 1.525 1.397.06.653.269 1.282.61 1.846a3.738 3.738 0 0 0 1.352 1.332c.57.35 1.199.55 1.845.585.642.018 1.27-.182 1.84-.554.571-.372 1.044-.885 1.397-1.525a3.74 3.74 0 0 0 1.866-.356 3.738 3.738 0 0 0 1.411-1.298 3.737 3.737 0 0 0 .464-1.829 3.74 3.74 0 0 0-.612-1.86 3.744 3.744 0 0 0 .857-1.763 3.736 3.736 0 0 0-.194-1.927c.503-.322.922-.75 1.231-1.256.309-.505.49-1.076.53-1.668ZM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>';
 function xCardHtml(handle){
   if(!handle)return '';
-  var posts=X_POSTS[handle];
-  if(posts&&posts.length){
-    return '<div class="x-card x-posts">'+
-      '<div class="x-posts-head">'+
-      '<span class="x-mark" aria-hidden="true">'+SNS_ICONS.x+'</span>'+
-      '<h3>最近のポスト</h3>'+
-      '<a href="https://x.com/'+esc(handle)+'" target="_blank" rel="noopener"'+
-      ' aria-label="@'+esc(handle)+' をXで見る">Xで見る</a>'+
+  var prof=X_PROFILE[handle];
+  if(prof){
+    var avatar=prof.avatar;
+    var verified=prof.verified?X_VERIFIED:'';
+    var posts=X_POSTS[handle]||[];
+    return '<div class="xwin" id="xwin" role="link" tabindex="0"'+
+      ' aria-label="@'+esc(handle)+' のXプロフィールを開く。枠の中はスクロールできます">'+
+      '<div class="xwin-scroll" id="xwin-scroll">'+
+      '<div class="xwin-banner">'+
+        (prof.banner?'<img src="'+prof.banner+'" alt="" loading="lazy" onerror="this.remove()">':'')+
+      '</div>'+
+      '<div class="xwin-head">'+
+        '<div class="xwin-toprow">'+
+          '<img class="xwin-avatar" src="'+avatar+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+          '<span class="xwin-follow" aria-hidden="true">フォロー</span>'+
+        '</div>'+
+        '<div class="xwin-name">'+esc(prof.name)+verified+'</div>'+
+        '<div class="xwin-handle">@'+esc(handle)+'</div>'+
+        (prof.bio?'<p class="xwin-bio">'+esc(prof.bio)+'</p>':'')+
+        '<div class="xwin-counts">'+
+          '<span><b>'+prof.following.toLocaleString('ja-JP')+'</b> フォロー中</span>'+
+          '<span><b>'+prof.followers.toLocaleString('ja-JP')+'</b> フォロワー</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="xwin-tabs" aria-hidden="true">'+
+        '<div class="xwin-tab on"><span>ポスト</span></div>'+
+        '<div class="xwin-tab"><span>返信</span></div>'+
+        '<div class="xwin-tab"><span>メディア</span></div>'+
+        '<div class="xwin-tab"><span>いいね</span></div>'+
       '</div>'+
       posts.map(function(p){
         var d=String(p.date).split('-');
-        var label=(+d[1])+'/'+(+d[2]);
-        return '<div class="x-post"><time datetime="'+esc(p.date)+'">'+label+'</time>'+
-          '<p>'+esc(p.text)+'</p></div>';
+        var label=(+d[1])+'月'+(+d[2])+'日';
+        return '<div class="xwin-post">'+
+          '<img class="xwin-post-avatar" src="'+avatar+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+          '<div class="xwin-post-main">'+
+            '<div class="xwin-post-meta"><b>'+esc(prof.name)+'</b>'+verified+
+            '<span class="meta-sub">@'+esc(handle)+' · <time datetime="'+esc(p.date)+'">'+label+'</time></span></div>'+
+            '<p>'+esc(p.text)+'</p>'+
+          '</div></div>';
       }).join('')+
-      '</div>';
+      '<div class="xwin-open">Xで見る →</div>'+
+      '</div></div>';
   }
   return '<div class="x-card"><div class="x-fallback">'+
     '<span class="x-mark" aria-hidden="true">'+SNS_ICONS.x+'</span>'+
@@ -837,6 +905,31 @@ function xCardHtml(handle){
     '<span>Xのポストを見る</span></span>'+
     '<a href="https://x.com/'+esc(handle)+'" target="_blank" rel="noopener">Xで見る</a>'+
     '</div></div>';
+}
+/* Tap opens X; a scroll drag inside the window must not.
+   Distinguish by pointer travel, scroll delta and duration. */
+function bindXWindow(handle){
+  var win=document.getElementById('xwin');
+  if(!win||!handle)return;
+  var scroll=document.getElementById('xwin-scroll');
+  var start=null;
+  function openX(){window.open('https://x.com/'+handle,'_blank','noopener');}
+  win.addEventListener('pointerdown',function(e){
+    start={x:e.clientX,y:e.clientY,t:Date.now(),top:scroll.scrollTop};
+  });
+  win.addEventListener('pointerup',function(e){
+    if(!start)return;
+    var dx=e.clientX-start.x, dy=e.clientY-start.y;
+    var moved=Math.sqrt(dx*dx+dy*dy);
+    var scrolled=Math.abs(scroll.scrollTop-start.top);
+    var dt=Date.now()-start.t;
+    start=null;
+    if(moved<8&&scrolled<4&&dt<600)openX();
+  });
+  win.addEventListener('pointercancel',function(){start=null;});
+  win.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();openX();}
+  });
 }
 
 function show(g){
@@ -882,6 +975,7 @@ function show(g){
   document.body.style.overflow='hidden';
   panel.scrollTop=0;
   document.getElementById('close').addEventListener('click',requestClose);
+  bindXWindow(xHandle);
   document.getElementById('share-guest').addEventListener('click',function(){
     sharePage(siteUrl('#/guest/'+encodeURIComponent(g.n)),
       g.n+'｜ヒロバニアン',
