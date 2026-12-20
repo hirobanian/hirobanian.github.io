@@ -770,6 +770,58 @@ h3.matome .n{color:var(--cape-d)}
 .card-main:hover .countline::before{transform:rotate(45deg)}
 .countline::before{transition:transform .25s ease}
 
+/* ---- plaza weather: when it rains in Tokyo, it rains here ----
+   data-weather="rain"|"snow" greys the sky, dims the sun and moon,
+   sends the birds and butterflies home and lets the lamps glow.
+   The falling itself is the #weather-canvas layer (script below). */
+html[data-weather="rain"]{--sky:#a7bcc7;--scene:#71828d}
+html[data-weather="rain"][data-plaza="yuu"]{--sky:#6d7292}
+html[data-weather="rain"][data-plaza="yoru"]{--sky:#1b2947;--scene:#7e90b4}
+html[data-weather="snow"]{--sky:#c3d2dd;--scene:#7d8f9c}
+html[data-weather="snow"][data-plaza="yuu"]{--sky:#8b90ad}
+html[data-weather="snow"][data-plaza="yoru"]{--sky:#22304f;--scene:#8b9cc0}
+@media (prefers-color-scheme:dark){
+  html[data-weather="rain"]{--sky:#33424e;--scene:#6d7f8a}
+  html[data-weather="rain"][data-plaza="yoru"]{--sky:#16233c}
+  html[data-weather="snow"]{--sky:#3a4a58;--scene:#7d8f9c}
+  html[data-weather="snow"][data-plaza="yoru"]{--sky:#1c2a47}
+}
+.weather-veil{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;
+  transition:opacity 1.6s ease;
+  background:linear-gradient(180deg,rgba(88,108,128,.17),rgba(88,108,128,.05) 55%,rgba(88,108,128,.11))}
+html[data-weather="rain"] .weather-veil{opacity:1}
+html[data-weather="snow"] .weather-veil{opacity:1;
+  background:linear-gradient(180deg,rgba(205,220,235,.16),rgba(205,220,235,.04) 55%,rgba(205,220,235,.10))}
+#weather-canvas{position:fixed;inset:0;z-index:15;pointer-events:none}
+.window .moon{transition:top 1.2s ease,left 1.2s ease,width 1.2s ease,
+  background-color 1.2s ease,opacity 1.2s ease}
+html[data-weather="rain"] .window .moon{opacity:.32}
+html[data-weather="snow"] .window .moon{opacity:.5}
+html[data-weather="rain"] .window .star,
+html[data-weather="snow"] .window .star{opacity:0}
+html[data-weather="rain"] .window .win-cloud,
+html[data-weather="snow"] .window .win-cloud{opacity:.96;background:#c9d4db}
+html[data-weather="rain"] .window .win-cloud::before,
+html[data-weather="rain"] .window .win-cloud::after,
+html[data-weather="snow"] .window .win-cloud::before,
+html[data-weather="snow"] .window .win-cloud::after{background:#c9d4db}
+html[data-weather="rain"] .window .wc1{width:88px;height:21px}
+html[data-weather="rain"] .window .wc2{width:66px;height:16px}
+html[data-weather="rain"] .window .win-birds,
+html[data-weather="snow"] .window .win-birds{opacity:0}
+.flutter{transition:opacity .8s ease}
+html[data-weather="rain"] .flutter,
+html[data-weather="snow"] .flutter{opacity:0}
+html[data-weather="rain"] .window .win-lamp,
+html[data-weather="snow"] .window .win-lamp{
+  filter:drop-shadow(0 0 9px rgba(243,218,146,.9))}
+html[data-weather="rain"] .garland{animation-duration:3.4s}
+.plaza-weather{font-weight:700;color:var(--cape-d);letter-spacing:.06em}
+.plaza-weather:empty{display:none}
+@media (prefers-reduced-motion:reduce){
+  .weather-veil,.flutter{transition:none}
+}
+
 @media (prefers-reduced-motion:reduce){
   .garland,.window .win-cloud,.window .win-lamp circle{animation:none}
   .walker{animation:none;left:8%}
@@ -791,6 +843,8 @@ h3.matome .n{color:var(--cape-d)}
 </script>
 </head>
 <body>
+<div class="weather-veil" aria-hidden="true"></div>
+<canvas id="weather-canvas" aria-hidden="true"></canvas>
 <div class="side-deco left" aria-hidden="true">
   <svg width="86" height="300" viewBox="0 0 86 300" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
     <path d="M20 292V120q0-16 20-18"/><circle cx="47" cy="106" r="11" fill="var(--moon)" stroke="none"/>
@@ -839,6 +893,7 @@ h3.matome .n{color:var(--cape-d)}
       <div class="mast-row">
         <span class="date" id="plaza-date">2026.12.15</span>
         <span class="plaza-clock" id="plaza-clock" aria-label="日本の現在時刻"></span>
+        <span class="plaza-weather" id="plaza-weather"></span>
       </div>
       <script>
       /* plaza time: the square always wears the sky of the current
@@ -1719,11 +1774,16 @@ for(var si=0;si<sortBtns.length;si++){
   var phaseLines={asa:'おはよう、動物たちも起きてるよ',hiru:'昼の広場、人でいっぱいだね',
     go:'17時！新しい動画が出たよ',yuu:'夕方だね、灯りがつきはじめたよ',
     yoru:'夜の広場、ちょっとおしゃれでしょ'};
+  /* and he notices the weather, too */
+  var weatherLines={rain:'雨だね。広場もしっとりしてるよ',snow:'雪だよ！つもるかな'};
   var li=0, timer=null, onScreen=true;
   var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   function showNext(){
     var phase=document.documentElement.getAttribute('data-plaza');
-    var seq=phaseLines[phase]?[phaseLines[phase]].concat(lines):lines;
+    var weather=document.documentElement.getAttribute('data-weather');
+    var seq=lines.slice();
+    if(phaseLines[phase])seq.unshift(phaseLines[phase]);
+    if(weatherLines[weather])seq.unshift(weatherLines[weather]);
     say.textContent=seq[li%seq.length]; li++;
     stage.classList.add('saying');
   }
@@ -1832,6 +1892,133 @@ for(var si=0;si<sortBtns.length;si++){
 renderChips();
 render();
 route(false);
+</script>
+<script>
+/* ---- plaza weather: the square shares Tokyo's sky ----
+   Open-Meteo (free, no key) says whether it is actually raining or
+   snowing right now; the canvas lets it fall over the whole page,
+   heavier when the rain is heavier. If the fetch fails, the plaza
+   simply stays clear, exactly as before.
+   ?weather=rain / ?weather=snow previews it on a fine day. */
+(function(){
+  var canvas=document.getElementById('weather-canvas');
+  var label=document.getElementById('plaza-weather');
+  if(!canvas||!canvas.getContext)return;
+  var ctx=canvas.getContext('2d');
+  var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var mode=null, intensity=1, drops=[], raf=null, lastT=0, W=0, H=0, lastCheck=0;
+  var RAIN={51:1,53:1,55:1,56:1,57:1,61:1,63:1,65:1,66:1,67:1,
+    80:1,81:1,82:1,95:1,96:1,99:1};
+  var SNOW={71:1,73:1,75:1,77:1,85:1,86:1};
+
+  function spawn(anywhere){
+    if(mode==='rain')return{x:Math.random()*(W+80)-40,
+      y:anywhere?Math.random()*H:-30,
+      len:10+Math.random()*9, sp:540+Math.random()*320,
+      a:.16+Math.random()*.22, w:Math.random()<.3?1.4:1};
+    return{x:Math.random()*W, y:anywhere?Math.random()*H:-10,
+      r:1.2+Math.random()*2.1, sp:30+Math.random()*38,
+      ph:Math.random()*6.28, a:.45+Math.random()*.5};
+  }
+  function seed(){
+    drops=[];
+    if(!mode)return;
+    var n=mode==='rain'?Math.min(170,W/8*intensity)
+                       :Math.min(130,W/11*intensity);
+    for(var i=0;i<n;i++)drops.push(spawn(true));
+  }
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth; H=window.innerHeight;
+    canvas.width=W*dpr; canvas.height=H*dpr;
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    seed();
+    if(mode&&reduceMotion.matches)draw(0,0);
+  }
+  function draw(dt,t){
+    ctx.clearRect(0,0,W,H);
+    var night=document.documentElement.getAttribute('data-plaza')==='yoru';
+    var i,d;
+    if(mode==='rain'){
+      ctx.lineCap='round';
+      for(i=0;i<drops.length;i++){d=drops[i];
+        ctx.strokeStyle=night?'rgba(190,208,235,'+d.a+')'
+                              :'rgba(105,138,165,'+d.a+')';
+        ctx.lineWidth=d.w;
+        ctx.beginPath();ctx.moveTo(d.x,d.y);
+        ctx.lineTo(d.x-d.len*.14,d.y+d.len);ctx.stroke();
+        d.y+=d.sp*dt; d.x-=d.sp*dt*.14;
+        if(d.y>H+30)drops[i]=spawn(false);
+      }
+    }else if(mode==='snow'){
+      ctx.shadowColor='rgba(120,140,160,.55)'; ctx.shadowBlur=3;
+      for(i=0;i<drops.length;i++){d=drops[i];
+        ctx.fillStyle='rgba(255,255,255,'+d.a+')';
+        ctx.beginPath();
+        ctx.arc(d.x+Math.sin(t/900+d.ph)*14,d.y,d.r,0,6.29);ctx.fill();
+        d.y+=d.sp*dt;
+        if(d.y>H+12)drops[i]=spawn(false);
+      }
+      ctx.shadowBlur=0;
+    }
+  }
+  function frame(t){
+    if(!mode){raf=null;return;}
+    var dt=Math.min((t-lastT)/1000,.05); lastT=t;
+    draw(dt,t);
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){
+    if(raf)cancelAnimationFrame(raf);
+    raf=null;
+    if(!mode){ctx.clearRect(0,0,W,H);return;}
+    seed();
+    /* reduced motion: one quiet, still frame instead of falling */
+    if(reduceMotion.matches){draw(0,0);return;}
+    lastT=performance.now();
+    raf=requestAnimationFrame(frame);
+  }
+  function apply(next,amount){
+    mode=next; intensity=amount||1;
+    if(mode)document.documentElement.setAttribute('data-weather',mode);
+    else document.documentElement.removeAttribute('data-weather');
+    if(label)label.textContent=
+      mode==='rain'?'東京は雨':mode==='snow'?'東京は雪':'';
+    start();
+  }
+  function check(){
+    lastCheck=Date.now();
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=35.68'+
+          '&longitude=139.69&current=weather_code,precipitation'+
+          '&timezone=Asia%2FTokyo')
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var c=j&&j.current; if(!c)return;
+        var code=c.weather_code, mm=c.precipitation||0;
+        var amt=mm<0.5?.6:mm<2.5?1:1.5;
+        if(SNOW[code])apply('snow',amt);
+        else if(RAIN[code]||mm>0)apply('rain',code>=95?1.6:amt);
+        else apply(null);
+      })
+      .catch(function(){/* offline or blocked: clear plaza, as before */});
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  var override=null;
+  try{override=new URLSearchParams(location.search).get('weather');}
+  catch(e){}
+  if(override==='rain'||override==='snow')apply(override,1);
+  else if(override!=='clear'){
+    check();
+    setInterval(check,30*60*1000);
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden&&Date.now()-lastCheck>10*60*1000)check();
+    });
+  }
+  if(reduceMotion.addEventListener)
+    reduceMotion.addEventListener('change',start);
+})();
 </script>
 </body>
 </html>
